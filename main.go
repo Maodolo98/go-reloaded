@@ -94,8 +94,43 @@ func processLine(line string) string {
 	return strings.Join(words, " ")
 }
 
+func fixPonctuation(text string) string {
+	fixes := []struct {
+		from string
+		to   string
+	}{
+		{":", ": "},
+		{",", ", "},
+		{";", "; "},
+		{".", ". "},
+		{"!", "! "},
+		{"?", "? "},
+		{" :", ": "},
+		{" ,", ", "},
+		{" ;", "; "},
+		{" .", ". "},
+		{" !", "! "},
+		{" ?", "? "},
+		{",,", ", "},
+	}
+	for _, f := range fixes {
+		text = strings.Replace(text, f.from, f.to, -1)
+	}
+	list := strings.Fields(text)
+	text = strings.Join(list, " ")
+	ponctuations := []string{".", ",", ":", ";", "!", "?"}
+	for _, punc := range ponctuations {
+		for strings.Contains(text, punc+" "+punc) {
+			text = strings.Replace(text, punc+" "+punc, punc+punc, -1)
+		}
+
+	}
+	return strings.TrimSpace(text)
+}
+
 func lireFichier(inputFile, outputFile string) {
 	// Ouvrir le fichier d'entrée en lecture
+	//maod := inputFile
 	input, err := os.Open(inputFile)
 	if err != nil {
 		fmt.Println("Erreur lors de l'ouverture du fichier d'entrée:", err)
@@ -118,8 +153,10 @@ func lireFichier(inputFile, outputFile string) {
 	for scanner.Scan() {
 		line := scanner.Text()
 		modifiedLine := processLine(line)
+		modif := fixPonctuation(modifiedLine)
+
 		// Écrire la ligne modifiée dans le fichier de sortie
-		_, err := fmt.Fprintln(output, modifiedLine)
+		_, err := fmt.Fprintln(output, modif)
 		if err != nil {
 			fmt.Println("Erreur lors de l'écriture dans le fichier de sortie:", err)
 			return
@@ -131,6 +168,8 @@ func lireFichier(inputFile, outputFile string) {
 		return
 	}
 
+	//os.Args[1] = maod
+
 }
 
 func main() {
@@ -141,6 +180,7 @@ func main() {
 	inputFile := os.Args[1]
 	outputFile := os.Args[2]
 	lireFichier(inputFile, outputFile)
-
+	lireFichier(outputFile, inputFile)
+	lireFichier(inputFile, outputFile)
 	fmt.Println("Terminé ! Le texte modifié a été écrit dans", outputFile)
 }
