@@ -130,7 +130,6 @@ func fixPonctuation(text string) string {
 
 func lireFichier(inputFile, outputFile string) {
 	// Ouvrir le fichier d'entrée en lecture
-	//maod := inputFile
 	input, err := os.Open(inputFile)
 	if err != nil {
 		fmt.Println("Erreur lors de l'ouverture du fichier d'entrée:", err)
@@ -154,9 +153,11 @@ func lireFichier(inputFile, outputFile string) {
 		line := scanner.Text()
 		modifiedLine := processLine(line)
 		modif := fixPonctuation(modifiedLine)
+		modi := processLine(modif)
+		mod := fixPonctuation(modi)
 
 		// Écrire la ligne modifiée dans le fichier de sortie
-		_, err := fmt.Fprintln(output, modif)
+		_, err := fmt.Fprintln(output, mod)
 		if err != nil {
 			fmt.Println("Erreur lors de l'écriture dans le fichier de sortie:", err)
 			return
@@ -168,8 +169,6 @@ func lireFichier(inputFile, outputFile string) {
 		return
 	}
 
-	//os.Args[1] = maod
-
 }
 
 func main() {
@@ -180,7 +179,7 @@ func main() {
 	inputFile := os.Args[1]
 	outputFile := os.Args[2]
 	lireFichier(inputFile, outputFile)
-	lireFichier(outputFile, inputFile)
-	lireFichier(inputFile, outputFile)
+	//lireFichier(outputFile, inputFile)
+	//lireFichier(inputFile, outputFile)
 	fmt.Println("Terminé ! Le texte modifié a été écrit dans", outputFile)
 }
