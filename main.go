@@ -4,7 +4,8 @@ import (
 	"bufio"
 	"fmt"
 	"os"
-	"regexp"
+
+	//"regexp"
 	"strconv"
 	"strings"
 )
@@ -28,47 +29,72 @@ func binToDecimal(binStr string) string {
 }
 
 func processLine(line string) string {
-	re := regexp.MustCompile(`\((hex|bin|up|low|cap)(?:, (\d+))?\)`)
+	//re := regexp.MustCompile(`\((hex|bin|up|low|cap)(?:, (\d+))?\)`)
 	words := strings.Fields(line)
 	//modifiedWords := make([]string, 0)
-
 	for i, word := range words {
-		match := re.FindStringSubmatch(word)
-		if match != nil {
-			modifier := match[1]
-			switch modifier {
-			case "hex":
-				words[i-1] = hexToDecimal(words[i-1])
+		//match := re.FindStringSubmatch(word)
+		//if len(match) == 3 {
+		//fmt.Println(match[1])
+		//modifier := match[1]
+		switch word {
+		case "(hex)":
+			words[i-1] = hexToDecimal(words[i-1])
+			words = append(words[:i], words[i+1:]...)
 
-			case "bin":
-				words[i-1] = binToDecimal(words[i-1])
+		case "(bin)":
+			words[i-1] = binToDecimal(words[i-1])
+			words = append(words[:i], words[i+1:]...)
 
-			case "up":
-				words[i-1] = strings.ToUpper(words[i-1])
+		case "(up)":
+			words[i-1] = strings.ToUpper(words[i-1])
+			words = append(words[:i], words[i+1:]...)
 
-			case "low":
-				words[i-1] = strings.ToLower(words[i-1])
+		case "(low)":
+			words[i-1] = strings.ToLower(words[i-1])
+			words = append(words[:i], words[i+1:]...)
 
-			case "cap":
-				words[i-1] = strings.Title(words[i-1])
+		case "(cap)":
+			words[i-1] = strings.Title(words[i-1])
+			words = append(words[:i], words[i+1:]...)
 
+		case "(up,":
+			num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
+			if num > i {
+				num = i
 			}
+			for j := 1; j <= num; j++ {
+				words[i-j] = strings.ToUpper(words[i-j])
+			}
+			words = append(words[:i], words[i+2:]...)
+
+		case "(low,":
+			num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
+			if num > i {
+				num = i
+			}
+			for j := 1; j <= num; j++ {
+				words[i-j] = strings.ToLower(words[i-j])
+			}
+			words = append(words[:i], words[i+2:]...)
+
+		case "(cap,":
+			num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
+			if num > i {
+				num = i
+			}
+			for j := 1; j <= num; j++ {
+				words[i-j] = strings.Title(words[i-j])
+			}
+			words = append(words[:i], words[i+2:]...)
 		}
-		//modifiedWords = append(modifiedWords, word)
+		//}
 	}
 
 	return strings.Join(words, " ")
 }
 
-func main() {
-	if len(os.Args) != 3 {
-		fmt.Println("Usage: go run main.go input.txt output.txt")
-		return
-	}
-
-	inputFile := os.Args[1]
-	outputFile := os.Args[2]
-
+func lireFichier(inputFile, outputFile string) {
 	// Ouvrir le fichier d'entrée en lecture
 	input, err := os.Open(inputFile)
 	if err != nil {
@@ -104,6 +130,17 @@ func main() {
 		fmt.Println("Erreur lors de la lecture du fichier d'entrée:", err)
 		return
 	}
+
+}
+
+func main() {
+	if len(os.Args) != 3 {
+		fmt.Println("Usage: go run main.go input.txt output.txt")
+		return
+	}
+	inputFile := os.Args[1]
+	outputFile := os.Args[2]
+	lireFichier(inputFile, outputFile)
 
 	fmt.Println("Terminé ! Le texte modifié a été écrit dans", outputFile)
 }
