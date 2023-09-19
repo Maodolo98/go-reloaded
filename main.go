@@ -39,56 +39,73 @@ func processLine(line string) string {
 		//modifier := match[1]
 		switch word {
 		case "(hex)":
-			words[i-1] = hexToDecimal(words[i-1])
-			words = append(words[:i], words[i+1:]...)
+			if i > 0 && i < len(words)-1 {
+				words[i-1] = hexToDecimal(words[i-1])
+				words = append(words[:i], words[i+1:]...)
+			}
 
 		case "(bin)":
-			words[i-1] = binToDecimal(words[i-1])
-			words = append(words[:i], words[i+1:]...)
+			if i > 0 && i < len(words)-1 {
+				words[i-1] = binToDecimal(words[i-1])
+				words = append(words[:i], words[i+1:]...)
+			}
 
 		case "(up)":
-			words[i-1] = strings.ToUpper(words[i-1])
-			words = append(words[:i], words[i+1:]...)
+
+			if i > 0 && i < len(words)-1 {
+				words[i-1] = strings.ToUpper(words[i-1])
+				words = append(words[:i], words[i+1:]...)
+			}
 
 		case "(low)":
-			words[i-1] = strings.ToLower(words[i-1])
-			words = append(words[:i], words[i+1:]...)
+			if i > 0 && i < len(words)-1 {
+				words[i-1] = strings.ToLower(words[i-1])
+				words = append(words[:i], words[i+1:]...)
+			}
 
 		case "(cap)":
-			words[i-1] = strings.Title(words[i-1])
-			words = append(words[:i], words[i+1:]...)
+			if i > 0 && i < len(words)-1 {
+				words[i-1] = strings.Title(words[i-1])
+				words = append(words[:i], words[i+1:]...)
+			}
 
 		case "(up,":
-			num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
-			if num > i {
-				num = i
+
+			if i+1 < len(words) {
+				num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
+				if num > i {
+					num = i
+				}
+				for j := 1; j <= num; j++ {
+					words[i-j] = strings.ToUpper(words[i-j])
+				}
+				words = append(words[:i], words[i+2:]...)
 			}
-			for j := 1; j <= num; j++ {
-				words[i-j] = strings.ToUpper(words[i-j])
-			}
-			words = append(words[:i], words[i+2:]...)
 
 		case "(low,":
-			num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
-			if num > i {
-				num = i
+			if i+1 < len(words) {
+				num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
+				if num > i {
+					num = i
+				}
+				for j := 1; j <= num; j++ {
+					words[i-j] = strings.ToLower(words[i-j])
+				}
+				words = append(words[:i], words[i+2:]...)
 			}
-			for j := 1; j <= num; j++ {
-				words[i-j] = strings.ToLower(words[i-j])
-			}
-			words = append(words[:i], words[i+2:]...)
-
 		case "(cap,":
-			num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
-			if num > i {
-				num = i
+			if i+1 < len(words) {
+				num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
+				if num > i {
+					num = i
+				}
+				for j := 1; j <= num; j++ {
+					words[i-j] = strings.ToUpper(words[i-j])
+				}
+				words = append(words[:i], words[i+2:]...)
 			}
-			for j := 1; j <= num; j++ {
-				words[i-j] = strings.Title(words[i-j])
-			}
-			words = append(words[:i], words[i+2:]...)
 		}
-		//}
+
 	}
 
 	return strings.Join(words, " ")
