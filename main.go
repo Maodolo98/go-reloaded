@@ -39,35 +39,33 @@ func processLine(line string) string {
 		//modifier := match[1]
 		switch word {
 		case "(hex)":
-			if i > 0 && i < len(words)-1 {
+			if i > 0 && i <= len(words)-1 {
 				words[i-1] = hexToDecimal(words[i-1])
-				words = append(words[:i], words[i+1:]...)
 			}
+			words = append(words[:i], words[i+1:]...)
 
 		case "(bin)":
-			if i > 0 && i < len(words)-1 {
+			if i > 0 && i <= len(words)-1 {
 				words[i-1] = binToDecimal(words[i-1])
-				words = append(words[:i], words[i+1:]...)
 			}
-
+			words = append(words[:i], words[i+1:]...)
 		case "(up)":
-
-			if i > 0 && i < len(words)-1 {
+			if i > 0 && i <= len(words)-1 {
 				words[i-1] = strings.ToUpper(words[i-1])
-				words = append(words[:i], words[i+1:]...)
 			}
+			words = append(words[:i], words[i+1:]...)
 
 		case "(low)":
-			if i > 0 && i < len(words)-1 {
+			if i > 0 && i <= len(words)-1 {
 				words[i-1] = strings.ToLower(words[i-1])
-				words = append(words[:i], words[i+1:]...)
 			}
+			words = append(words[:i], words[i+1:]...)
 
 		case "(cap)":
-			if i > 0 && i < len(words)-1 {
+			if i > 0 && i <= len(words)-1 {
 				words[i-1] = strings.Title(words[i-1])
-				words = append(words[:i], words[i+1:]...)
 			}
+			words = append(words[:i], words[i+1:]...)
 
 		case "(up,":
 
@@ -178,12 +176,12 @@ func lireFichier(inputFile, outputFile string) {
 	for scanner.Scan() {
 		line := scanner.Text()
 		modifiedLine := processLine(line)
-		modif := fixPonctuation(modifiedLine)
-		modi := processLine(modif)
-		mod := fixPonctuation(modi)
+		//modif := fixPonctuation(modifiedLine)
+		//modi := processLine(modif)
+		//mod := fixPonctuation(modi)
 
 		// Écrire la ligne modifiée dans le fichier de sortie
-		_, err := fmt.Fprintln(output, mod)
+		_, err := fmt.Fprintln(output, modifiedLine)
 		if err != nil {
 			fmt.Println("Erreur lors de l'écriture dans le fichier de sortie:", err)
 			return
