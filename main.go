@@ -72,37 +72,46 @@ func processLine(line string) string {
 		case "(up,":
 
 			if i+1 < len(words) {
-				num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
-				if num > i {
-					num = i
+				if (words[i+1][:len(words[i+1])]) == ")" {
+					num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
+					if num > i {
+						num = i
+					}
+					for j := 1; j <= num; j++ {
+						words[i-j] = strings.ToUpper(words[i-j])
+					}
+					words = append(words[:i], words[i+2:]...)
 				}
-				for j := 1; j <= num; j++ {
-					words[i-j] = strings.ToUpper(words[i-j])
-				}
-				words = append(words[:i], words[i+2:]...)
+
 			}
 
 		case "(low,":
 			if i+1 < len(words) {
-				num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
-				if num > i {
-					num = i
+				if (words[i+1][:len(words[i+1])]) == ")" {
+					num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
+					if num > i {
+						num = i
+					}
+					for j := 1; j <= num; j++ {
+						words[i-j] = strings.ToLower(words[i-j])
+					}
+					words = append(words[:i], words[i+2:]...)
 				}
-				for j := 1; j <= num; j++ {
-					words[i-j] = strings.ToLower(words[i-j])
-				}
-				words = append(words[:i], words[i+2:]...)
+
 			}
 		case "(cap,":
 			if i+1 < len(words) {
-				num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
-				if num > i {
-					num = i
+				if (words[i+1][:len(words[i+1])]) == ")" {
+					num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
+					if num > i {
+						num = i
+					}
+					for j := 1; j <= num; j++ {
+						words[i-j] = strings.Title(words[i-j])
+					}
+					words = append(words[:i], words[i+2:]...)
 				}
-				for j := 1; j <= num; j++ {
-					words[i-j] = strings.ToUpper(words[i-j])
-				}
-				words = append(words[:i], words[i+2:]...)
+
 			}
 		}
 
