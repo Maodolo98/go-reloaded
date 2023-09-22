@@ -1,1 +1,2 @@
-(je (up, 10(hex)(bin)))
+ maodo malick (up, 16
+(low, 211) MAODO MALICK 

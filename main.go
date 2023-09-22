@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"regexp"
 
 	//"regexp"
 	"strconv"
@@ -41,74 +42,78 @@ func processLine(line string) string {
 		case "(hex)":
 			if i > 0 && i <= len(words)-1 {
 				words[i-1] = hexToDecimal(words[i-1])
+				words = append(words[:i], words[i+1:]...)
+				i--
 			}
-			words = append(words[:i], words[i+1:]...)
 
 		case "(bin)":
 			if i > 0 && i <= len(words)-1 {
 				words[i-1] = binToDecimal(words[i-1])
+				words = append(words[:i], words[i+1:]...)
+				i--
 			}
-			words = append(words[:i], words[i+1:]...)
+
 		case "(up)":
 			if i > 0 && i <= len(words)-1 {
 				words[i-1] = strings.ToUpper(words[i-1])
+				words = append(words[:i], words[i+1:]...)
+				i--
 			}
-			words = append(words[:i], words[i+1:]...)
 
 		case "(low)":
 			if i > 0 && i <= len(words)-1 {
 				words[i-1] = strings.ToLower(words[i-1])
+				words = append(words[:i], words[i+1:]...)
+				i--
 			}
-			words = append(words[:i], words[i+1:]...)
 
 		case "(cap)":
 			if i > 0 && i <= len(words)-1 {
 				words[i-1] = strings.Title(words[i-1])
+				words = append(words[:i], words[i+1:]...)
+				i--
 			}
-			words = append(words[:i], words[i+1:]...)
 
 		case "(up,":
 
 			if i+1 < len(words) {
-				if (words[i+1][:len(words[i+1])]) == ")" {
-					num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
-					if num > i {
-						num = i
-					}
-					for j := 1; j <= num; j++ {
-						words[i-j] = strings.ToUpper(words[i-j])
-					}
-					words = append(words[:i], words[i+2:]...)
+				//if (words[i+1][:len(words[i+1])]) == ")" {
+				num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
+				if num > i {
+					num = i
 				}
+				for j := 1; j <= num; j++ {
+					words[i-j] = strings.ToUpper(words[i-j])
+				}
+				words = append(words[:i], words[i+2:]...)
+				//}
 
 			}
 
 		case "(low,":
 			if i+1 < len(words) {
-				if (words[i+1][:len(words[i+1])]) == ")" {
-					num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
-					if num > i {
-						num = i
-					}
-					for j := 1; j <= num; j++ {
-						words[i-j] = strings.ToLower(words[i-j])
-					}
-					words = append(words[:i], words[i+2:]...)
+
+				num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
+				if num > i {
+					num = i
+					fmt.Println(i)
 				}
+				for j := 1; j <= num; j++ {
+					words[i-j] = strings.ToLower(words[i-j])
+				}
+				words = append(words[:i], words[i+2:]...)
 
 			}
 		case "(cap,":
 			if i+1 < len(words) {
-				if (words[i+1][:len(words[i+1])]) == ")" {
-					num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
-					if num > i {
-						num = i
-					}
-					for j := 1; j <= num; j++ {
-						words[i-j] = strings.Title(words[i-j])
-					}
-					words = append(words[:i], words[i+2:]...)
+				num, _ := strconv.Atoi(words[i+1][:len(words[i+1])-1])
+				if num > i {
+					num = i
 				}
+				for j := 1; j <= num; j++ {
+					words[i-j] = strings.Title(words[i-j])
+				}
+				words = append(words[:i], words[i+2:]...)
 
 			}
 		}
@@ -152,6 +157,13 @@ func fixPonctuation(text string) string {
 	return strings.TrimSpace(text)
 }
 
+func ponctuationMark(s string) string {
+	re := regexp.MustCompile(`' (.*?) '`)
+	result := re.ReplaceAllString(s, " '$1' ")
+	res := strings.Fields(result)
+	return strings.Join(res, " ")
+}
+
 func lireFichier(inputFile, outputFile string) {
 	// Ouvrir le fichier d'entrée en lecture
 	input, err := os.Open(inputFile)
@@ -176,12 +188,14 @@ func lireFichier(inputFile, outputFile string) {
 	for scanner.Scan() {
 		line := scanner.Text()
 		modifiedLine := processLine(line)
-		//modif := fixPonctuation(modifiedLine)
-		//modi := processLine(modif)
-		//mod := fixPonctuation(modi)
+		modified := fixPonctuation(modifiedLine)
+		modifie := ponctuationMark(modified)
+		modifi := processLine(modifie)
+		modif := fixPonctuation(modifi)
+		modi := ponctuationMark(modif)
 
 		// Écrire la ligne modifiée dans le fichier de sortie
-		_, err := fmt.Fprintln(output, modifiedLine)
+		_, err := fmt.Fprintln(output, modi)
 		if err != nil {
 			fmt.Println("Erreur lors de l'écriture dans le fichier de sortie:", err)
 			return
