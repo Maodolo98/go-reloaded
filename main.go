@@ -200,12 +200,14 @@ func lireFichier(inputFile, outputFile string) {
 	for scanner.Scan() {
 		line := scanner.Text()
 		modifiedLine := processLine(line)
-		modifiedl := processLine(modifiedLine)
-		modified := ponctuationMark(modifiedl)
-		modif := fixPonctuation(modified)
-		modifie := processLine(modif)
+		modified := ponctuationMark(modifiedLine)
+		modifiedl := processLine(modified)
+		modifie := processLine(modifiedl)
+		modifi := ponctuationMark(modifie)
+		modif := fixPonctuation(modifi)
+
 		// Écrire la ligne modifiée dans le fichier de sortie
-		_, err := fmt.Fprintln(output, modifie)
+		_, err := fmt.Fprintln(output, modif)
 		if err != nil {
 			fmt.Println("Erreur lors de l'écriture dans le fichier de sortie:", err)
 			return
