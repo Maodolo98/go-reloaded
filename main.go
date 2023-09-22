@@ -56,23 +56,27 @@ func processLine(line string) string {
 		case "(up)":
 			if i > 0 && i <= len(words)-1 {
 				words[i-1] = strings.ToUpper(words[i-1])
+				words = append(words[:i], words[i+1:]...)
 				i--
 			}
-			words = append(words[:i], words[i+1:]...)
 
 		case "(low)":
 			if i > 0 && i <= len(words)-1 {
 				words[i-1] = strings.ToLower(words[i-1])
+				words = append(words[:i], words[i+1:]...)
 				i--
 			}
-			words = append(words[:i], words[i+1:]...)
 
 		case "(cap)":
 			if i > 0 && i <= len(words)-1 {
+				words[i-1] = strings.ToLower(words[i-1])
 				words[i-1] = strings.Title(words[i-1])
+				words = append(words[:i], words[i+1:]...)
 				i--
 			}
-			words = append(words[:i], words[i+1:]...)
+			if i == 0 {
+				
+			}
 
 		case "(up,":
 
@@ -111,6 +115,7 @@ func processLine(line string) string {
 					num = i
 				}
 				for j := 1; j <= num; j++ {
+					words[i-j] = strings.ToLower(words[i-j])
 					words[i-j] = strings.Title(words[i-j])
 				}
 				words = append(words[:i], words[i+2:]...)
