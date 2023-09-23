@@ -33,17 +33,20 @@ func processLine(line string) string {
 	//re := regexp.MustCompile(`\((hex|bin|up|low|cap)(?:, (\d+))?\)`)
 	words := strings.Fields(line)
 	//modifiedWords := make([]string, 0)
-	for i, word := range words {
+	for i := 0; i < len(words); i++ {
 		//match := re.FindStringSubmatch(word)
 		//if len(match) == 3 {
 		//fmt.Println(match[1])
 		//modifier := match[1]
-		switch word {
+		switch words[i] {
 		case "(hex)":
 			if i > 0 && i <= len(words)-1 {
 				words[i-1] = hexToDecimal(words[i-1])
 				words = append(words[:i], words[i+1:]...)
 				i--
+			}
+			if i == 0 && words[i] == "(hex)" {
+				words[i] = ""
 			}
 
 		case "(bin)":
@@ -51,6 +54,9 @@ func processLine(line string) string {
 				words[i-1] = binToDecimal(words[i-1])
 				words = append(words[:i], words[i+1:]...)
 				i--
+			}
+			if i == 0 && words[i] == "(bin)" {
+				words[i] = ""
 			}
 
 		case "(up)":
@@ -200,14 +206,14 @@ func lireFichier(inputFile, outputFile string) {
 	for scanner.Scan() {
 		line := scanner.Text()
 		modifiedLine := processLine(line)
-		modified := ponctuationMark(modifiedLine)
-		modifiedl := processLine(modified)
-		modifie := processLine(modifiedl)
+		modifiedl := processLine(modifiedLine)
+		modif := fixPonctuation(modifiedl)
+		modified := ponctuationMark(modif)
+		modifie := processLine(modified)
 		modifi := ponctuationMark(modifie)
-		modif := fixPonctuation(modifi)
 
 		// Écrire la ligne modifiée dans le fichier de sortie
-		_, err := fmt.Fprintln(output, modif)
+		_, err := fmt.Fprintln(output, modifi)
 		if err != nil {
 			fmt.Println("Erreur lors de l'écriture dans le fichier de sortie:", err)
 			return
@@ -231,5 +237,6 @@ func main() {
 	lireFichier(inputFile, outputFile)
 	//lireFichier(outputFile, inputFile)
 	//lireFichier(inputFile, outputFile)
-	fmt.Println("Terminé ! Le texte modifié a été écrit dans", outputFile)
+	//str := processLine("maodo (up) (low) (cap)")
+	fmt.Println("Terminé ! Le texte modifié a été écrit dans")
 }
