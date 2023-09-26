@@ -159,9 +159,13 @@ func fixPonctuation(text string) string {
 		{" ?", "? "},
 		{",,", ", "},
 		{" )", ") "},
-		{"( ", " ("},
+		{"(", " ("},
 		{"))", ") )"},
 		{"((", "( ("},
+		{").", ") ."},
+		{"),", ") ,"},
+		{"):", ") :"},
+		{". '", ".'"},
 	}
 	for _, f := range fixes {
 		text = strings.Replace(text, f.from, f.to, -1)
@@ -233,19 +237,21 @@ func lireFichier(inputFile, outputFile string) {
 	// Parcourir le fichier d'entrée ligne par ligne
 	for scanner.Scan() {
 		line := scanner.Text()
-		mo := fixPonctuation(line)
-		modifiedLine := processLine(mo)
-		modifiedl := processLine(modifiedLine)
-		modif := fixPonctuation(modifiedl)
-		modified := ponctuationMark(modif)
+		modd := fixPonctuation(line)
+		modifiedLine := processLine(modd)
+
+		modif := fixPonctuation(modifiedLine)
+		modifiedl := processLine(modif)
+		modified := ponctuationMark(modifiedl)
 		modifie := processLine(modified)
 		modifi := ponctuationMark(modifie)
 		mod := replaceAWithAn(modifi)
 		mao := fixPonctuation(mod)
 		ma := processLine(mao)
+		m := ponctuationMark(ma)
 
 		// Écrire la ligne modifiée dans le fichier de sortie
-		_, err := fmt.Fprintln(output, ma)
+		_, err := fmt.Fprintln(output, m)
 		if err != nil {
 			fmt.Println("Erreur lors de l'écriture dans le fichier de sortie:", err)
 			return
