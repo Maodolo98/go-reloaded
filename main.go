@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"fmt"
 	"os"
-	"regexp"
 
 	//"regexp"
 	"strconv"
@@ -171,6 +170,7 @@ func fixPonctuation(text string) string {
 		{");", ") ;"},
 		{". '", ".'"},
 		{". ''", ".' '"},
+		//{" '", "'"},
 	}
 	for _, f := range fixes {
 		text = strings.Replace(text, f.from, f.to, -1)
@@ -187,12 +187,30 @@ func fixPonctuation(text string) string {
 	return strings.TrimSpace(text)
 }
 
-func ponctuationMark(s string) string {
-	re := regexp.MustCompile(`'(\s*([^']+s?)\s*)'`)
-	//re := regexp.MustCompile(`' (.*?) '`)
-	result := re.ReplaceAllString(s, " '$2' ")
+/* func ponctuationMark(s string) string {
+	//re := regexp.MustCompile(`'(\s*([^']+s?)\s*)'`)
+	re := regexp.MustCompile(` '(.*?)' `)
+	result := re.ReplaceAllString(s, " '$1' ")
 	res := strings.Fields(result)
 	return strings.Join(res, " ")
+} */
+
+func ponctuationMark(ss string) string {
+	var count int
+	tab := strings.Fields(ss)
+	for i := 0; i < len(tab); i++ {
+		if tab[i] == "'" {
+			count++
+			if count%2 == 1 && i != len(tab)-1 {
+				tab[i+1] = "'" + tab[i+1]
+				tab[i] = ""
+			} else if count%2 == 0 && i > 0 {
+				tab[i-1] = tab[i-1] + "'"
+				tab[i] = ""
+			}
+		}
+	}
+	return strings.Join(tab, " ")
 }
 
 func replaceAWithAn(input string) string {
@@ -257,15 +275,17 @@ func lireFichier(inputFile, outputFile string) {
 
 		modif := fixPonctuation(modifiedLine)
 		modifiedl := processLine(modif)
-		modified := ponctuationMark(modifiedl)
-		modifie := processLine(modified)
-		modifi := ponctuationMark(modifie)
-		mod := replaceAWithAn(modifi)
+		modifie := processLine(modifiedl)
+		//modifi := ponctuationMark(modifie)
+		mod := replaceAWithAn(modifie)
 		mao := fixPonctuation(mod)
 		ma := processLine(mao)
+		maoo := fixPonctuation(ma)
+		maaa := processLine(maoo)
+		mal := ponctuationMark(maaa)
 
 		// Écrire la ligne modifiée dans le fichier de sortie
-		_, err := fmt.Fprintln(output, ma)
+		_, err := fmt.Fprintln(output, mal)
 		if err != nil {
 			fmt.Println("Erreur lors de l'écriture dans le fichier de sortie:", err)
 			return
