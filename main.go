@@ -241,9 +241,11 @@ func lireFichier(inputFile, outputFile string) {
 		modifie := processLine(modified)
 		modifi := ponctuationMark(modifie)
 		mod := replaceAWithAn(modifi)
+		mao := fixPonctuation(mod)
+		ma := processLine(mao)
 
 		// Écrire la ligne modifiée dans le fichier de sortie
-		_, err := fmt.Fprintln(output, mod)
+		_, err := fmt.Fprintln(output, ma)
 		if err != nil {
 			fmt.Println("Erreur lors de l'écriture dans le fichier de sortie:", err)
 			return
