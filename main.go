@@ -201,11 +201,19 @@ func replaceAWithAn(input string) string {
 
 	for i := 0; i < len(words); i++ {
 		word := words[i]
-		if word == "A" || word == "a" {
+		if word == "a" {
 			if i+1 < len(words) {
 				nextWord := words[i+1]
 				if startsWithVowelOrH(nextWord) {
 					word = "an"
+				}
+			}
+		}
+		if word == "A" {
+			if i+1 < len(words) {
+				nextWord := words[i+1]
+				if startsWithVowelOrH(nextWord) {
+					word = "An"
 				}
 			}
 		}
